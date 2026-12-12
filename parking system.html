@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Vehicle Tracking & Parking System</title>
+
+<style>
+
+/* =====================================================
+   BASIC
+===================================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #07111f, #12345b, #075e54);
+    min-height: 100vh;
+    color: white;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+header {
+    background: linear-gradient(135deg, #172b4d, #0f766e);
+    text-align: center;
+    padding: 28px 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #dbeafe;
+}
+
+#clock {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 18px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.12);
+}
+
+
+/* =====================================================
+   ROAD
+   ROAD DOES NOT MOVE
+===================================================== */
+
+#topRoad {
+    position: relative;
+    width: 100%;
+    height: 120px;
+
+    background: #292929;
+
+    border-top: 5px solid #777;
+    border-bottom: 5px solid #777;
+
+    overflow: hidden;
+}
+
+
+/* Fixed road center line */
+
+#topRoad::before {
+
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    right: 0;
+
+    top: 55px;
+
+    height: 8px;
+
+    background:
+        repeating-linear-gradient(
+            to right,
+            #ffd700 0px,
+            #ffd700 70px,
+            transparent 70px,
+            transparent 130px
+        );
+
+    /* NO ANIMATION HERE */
+}
+
+
+/* =====================================================
+   CAR
+===================================================== */
+
+#movingCar {
+
+    position: absolute;
+
+    top: 18px;
+
+    left: -120px;
+
+    font-size: 72px;
+
+    z-index: 10;
+
+    display: none;
+
+    pointer-events: none;
+
+    filter:
+        drop-shadow(
+            0 7px 5px
+            rgba(0,0,0,0.7)
+        );
+}
+
+
+/* =====================================================
+   ENTRY ANIMATION
+   LEFT -> RIGHT
+===================================================== */
+
+#movingCar.entry {
+
+    display: block;
+
+    animation:
+        carEntry
+        4s
+        linear
+        forwards;
+}
+
+
+@keyframes carEntry {
+
+    0% {
+        left: -120px;
+    }
+
+    100% {
+        left: calc(100% + 120px);
+    }
+
+}
+
+
+/* =====================================================
+   EXIT ANIMATION
+   RIGHT -> LEFT
+===================================================== */
+
+#movingCar.exit {
+
+    display: block;
+
+    left: calc(100% + 120px);
+
+    animation:
+        carExit
+        4s
+        linear
+        forwards;
+}
+
+
+@keyframes carExit {
+
+    0% {
+        left: calc(100% + 120px);
+    }
+
+    100% {
+        left: -120px;
+    }
+
+}
+
+
+/* =====================================================
+   MAIN CONTAINER
+===================================================== */
+
+.container {
+
+    width: 94%;
+    max-width: 1200px;
+
+    margin: 30px auto;
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+.dashboard {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 20px;
+
+    margin-bottom: 25px;
+}
+
+
+.stat {
+
+    background:
+        rgba(255,255,255,0.1);
+
+    backdrop-filter:
+        blur(10px);
+
+    padding: 25px;
+
+    text-align: center;
+
+    border-radius: 15px;
+
+    box-shadow:
+        0 8px 25px
+        rgba(0,0,0,0.3);
+
+    transition: 0.3s;
+}
+
+
+.stat:hover {
+
+    transform:
+        translateY(-6px);
+}
+
+
+.stat h3 {
+
+    margin-bottom: 10px;
+
+    color: #cbd5e1;
+}
+
+
+.stat p {
+
+    font-size: 35px;
+
+    font-weight: bold;
+}
+
+
+.total {
+    border-top: 5px solid #3b82f6;
+}
+
+.occupied {
+    border-top: 5px solid #ef4444;
+}
+
+.available {
+    border-top: 5px solid #22c55e;
+}
+
+.revenue {
+    border-top: 5px solid #f59e0b;
+}
+
+
+/* =====================================================
+   CARD
+===================================================== */
+
+.card {
+
+    background:
+        rgba(255,255,255,0.1);
+
+    backdrop-filter:
+        blur(10px);
+
+    padding: 25px;
+
+    margin-bottom: 25px;
+
+    border-radius: 15px;
+
+    box-shadow:
+        0 8px 25px
+        rgba(0,0,0,0.3);
+}
+
+
+.card h2 {
+
+    margin-bottom: 18px;
+}
+
+
+/* =====================================================
+   INPUTS
+===================================================== */
+
+input,
+select {
+
+    padding: 13px;
+
+    margin: 5px;
+
+    border-radius: 8px;
+
+    border:
+        1px solid #64748b;
+
+    background:
+        #0f172a;
+
+    color: white;
+
+    font-size: 15px;
+
+    outline: none;
+}
+
+
+input::placeholder {
+
+    color:
+        #94a3b8;
+}
+
+
+input:focus,
+select:focus {
+
+    border-color:
+        #22d3ee;
+
+    box-shadow:
+        0 0 10px
+        rgba(34,211,238,0.4);
+}
+
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+button {
+
+    padding:
+        13px 18px;
+
+    margin: 5px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    color: white;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #06b6d4
+        );
+
+    cursor: pointer;
+
+    font-weight: bold;
+
+    transition: 0.25s;
+}
+
+
+button:hover {
+
+    transform:
+        translateY(-3px);
+
+    box-shadow:
+        0 8px 20px
+        rgba(0,0,0,0.4);
+}
+
+
+.exit-btn {
+
+    background:
+        #dc2626;
+}
+
+
+.exit-btn:hover {
+
+    background:
+        #991b1b;
+}
+
+
+.clear-btn {
+
+    background:
+        #475569;
+}
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+.found,
+.not-found {
+
+    margin-top: 15px;
+
+    padding: 18px;
+
+    border-radius: 10px;
+}
+
+
+.found {
+
+    background:
+        rgba(34,197,94,0.2);
+
+    border-left:
+        5px solid #22c55e;
+}
+
+
+.not-found {
+
+    background:
+        rgba(239,68,68,0.2);
+
+    border-left:
+        5px solid #ef4444;
+}
+
+
+.found p {
+
+    margin-top: 8px;
+}
+
+
+/* =====================================================
+   PARKING AREA
+===================================================== */
+
+#parkingArea {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(5,1fr);
+
+    gap: 15px;
+
+    margin-top: 20px;
+}
+
+
+.parking-place {
+
+    min-height: 120px;
+
+    padding: 20px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+
+    border-radius: 12px;
+
+    transition: 0.4s;
+}
+
+
+.parking-place:hover {
+
+    transform:
+        scale(1.05);
+}
+
+
+.parking-place small {
+
+    margin-top: 7px;
+}
+
+
+.free {
+
+    background:
+        linear-gradient(
+            135deg,
+            #065f46,
+            #16a34a
+        );
+}
+
+
+.busy {
+
+    background:
+        linear-gradient(
+            135deg,
+            #991b1b,
+            #ef4444
+        );
+
+    animation:
+        busyPulse
+        1.5s
+        infinite
+        alternate;
+}
+
+
+@keyframes busyPulse {
+
+    from {
+        box-shadow:
+            0 0 5px
+            rgba(239,68,68,0.3);
+    }
+
+    to {
+        box-shadow:
+            0 0 22px
+            rgba(239,68,68,0.8);
+    }
+}
+
+
+/* =====================================================
+   PARKING HIGHLIGHT
+===================================================== */
+
+.parking-success {
+
+    animation:
+        parkingSuccess
+        1s
+        ease;
+}
+
+
+@keyframes parkingSuccess {
+
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.12);
+
+        box-shadow:
+            0 0 35px
+            #22c55e;
+    }
+
+    100% {
+        transform: scale(1);
+    }
+
+}
+
+
+/* =====================================================
+   TABLE
+===================================================== */
+
+.table-container {
+
+    overflow-x:
+        auto;
+}
+
+
+table {
+
+    width: 100%;
+
+    border-collapse:
+        collapse;
+}
+
+
+th,
+td {
+
+    padding: 12px;
+
+    border:
+        1px solid
+        rgba(255,255,255,0.15);
+
+    text-align: center;
+}
+
+
+th {
+
+    background:
+        #1e3a8a;
+
+    color: white;
+}
+
+
+td {
+
+    background:
+        rgba(255,255,255,0.05);
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media(max-width:850px) {
+
+    .dashboard {
+
+        grid-template-columns:
+            repeat(2,1fr);
+    }
+
+
+    #parkingArea {
+
+        grid-template-columns:
+            repeat(3,1fr);
+    }
+
+}
+
+
+@media(max-width:600px) {
+
+    header h1 {
+
+        font-size:
+            23px;
+    }
+
+
+    .dashboard {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    #parkingArea {
+
+        grid-template-columns:
+            repeat(2,1fr);
+    }
+
+
+    input,
+    select,
+    button {
+
+        width: 100%;
+
+        margin: 5px 0;
+    }
+
+
+    #movingCar {
+
+        font-size:
+            52px;
+    }
+
+
+    th,
+    td {
+
+        padding: 8px;
+
+        font-size: 12px;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
+
+<header>
+
+    <h1>
+        🚗 Vehicle Tracking & Parking System
+    </h1>
+
+    <p>
+        Vehicle Entry • Exit • Parking Occupancy • Vehicle Search
+    </p>
+
+    <div id="clock"></div>
+
+</header>
+
+
+<!-- =====================================================
+     FIXED ROAD
+===================================================== -->
+
+<div id="topRoad">
+
+    <div id="movingCar">
+        🚗
+    </div>
+
+</div>
+
+
+<div class="container">
+
+
+<!-- =====================================================
+     DASHBOARD
+===================================================== -->
+
+<div class="dashboard">
+
+    <div class="stat total">
+
+        <h3>
+            Total Places
+        </h3>
+
+        <p id="totalPlaces">
+            20
+        </p>
+
+    </div>
+
+
+    <div class="stat occupied">
+
+        <h3>
+            Occupied
+        </h3>
+
+        <p id="occupiedPlaces">
+            0
+        </p>
+
+    </div>
+
+
+    <div class="stat available">
+
+        <h3>
+            Available
+        </h3>
+
+        <p id="availablePlaces">
+            20
+        </p>
+
+    </div>
+
+
+    <div class="stat revenue">
+
+        <h3>
+            Total Revenue
+        </h3>
+
+        <p>
+            ₹<span id="revenue">0</span>
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     VEHICLE ENTRY
+===================================================== -->
+
+<div class="card">
+
+    <h2>
+        🚘 Vehicle Entry
+    </h2>
+
+
+    <input
+        type="text"
+        id="vehicleNumber"
+        placeholder="Enter Vehicle Number"
+    >
+
+
+    <select id="vehicleType">
+
+        <option value="">
+            Select Vehicle Type
+        </option>
+
+        <option value="Bike">
+            🏍️ Bike
+        </option>
+
+        <option value="Car">
+            🚗 Car
+        </option>
+
+        <option value="Van">
+            🚐 Van
+        </option>
+
+    </select>
+
+
+    <select id="parkingPlace">
+
+        <option value="">
+            Select Parking Place
+        </option>
+
+    </select>
+
+
+    <button
+        onclick="vehicleEntry()">
+
+        🚘 Vehicle Entry
+
+    </button>
+
+</div>
+
+
+<!-- =====================================================
+     FIND VEHICLE
+===================================================== -->
+
+<div class="card">
+
+    <h2>
+        🔍 Find Vehicle
+    </h2>
+
+
+    <input
+        type="text"
+        id="searchVehicle"
+        placeholder="Enter Vehicle Number"
+    >
+
+
+    <button
+        onclick="findVehicle()">
+
+        🔎 Find Vehicle
+
+    </button>
+
+
+    <button
+        class="clear-btn"
+        onclick="clearSearch()">
+
+        Clear
+
+    </button>
+
+
+    <div id="searchResult"></div>
+
+</div>
+
+
+<!-- =====================================================
+     PARKING
+===================================================== -->
+
+<div class="card">
+
+    <h2>
+        🅿️ Parking Place Occupancy
+    </h2>
+
+
+    <p>
+
+        🟢 Available
+        &nbsp;&nbsp;&nbsp;
+        🔴 Occupied
+
+    </p>
+
+
+    <div id="parkingArea"></div>
+
+</div>
+
+
+<!-- =====================================================
+     RECORDS
+===================================================== -->
+
+<div class="card">
+
+    <h2>
+        📋 Vehicle Records
+    </h2>
+
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Vehicle No.
+                    </th>
+
+                    <th>
+                        Type
+                    </th>
+
+                    <th>
+                        Place
+                    </th>
+
+                    <th>
+                        Entry Time
+                    </th>
+
+                    <th>
+                        Exit Time
+                    </th>
+
+                    <th>
+                        Duration
+                    </th>
+
+                    <th>
+                        Fee
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Action
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="vehicleRecords">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   SETTINGS
+===================================================== */
+
+const TOTAL_PLACES = 20;
+
+const FEE_PER_HOUR = 20;
+
+
+/* =====================================================
+   LOAD DATA
+===================================================== */
+
+let vehicles =
+    JSON.parse(
+        localStorage.getItem(
+            "vehicleData"
+        )
+    ) || [];
+
+
+/* =====================================================
+   CREATE PARKING PLACES
+===================================================== */
+
+function createParkingPlaces() {
+
+    const select =
+        document.getElementById(
+            "parkingPlace"
+        );
+
+
+    const area =
+        document.getElementById(
+            "parkingArea"
+        );
+
+
+    for (
+        let i = 1;
+        i <= TOTAL_PLACES;
+        i++
+    ) {
+
+        const place =
+            "P-" + i;
+
+
+        const option =
+            document.createElement(
+                "option"
+            );
+
+
+        option.value =
+            place;
+
+
+        option.textContent =
+            place;
+
+
+        select.appendChild(
+            option
+        );
+
+
+        const box =
+            document.createElement(
+                "div"
+            );
+
+
+        box.id =
+            "parking-" + place;
+
+
+        box.className =
+            "parking-place free";
+
+
+        box.innerHTML = `
+
+            <div style="font-size:30px">
+                🅿️
+            </div>
+
+            <b>
+                ${place}
+            </b>
+
+            <small>
+                🟢 Available
+            </small>
+
+        `;
+
+
+        area.appendChild(
+            box
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   CAR ENTRY ANIMATION
+===================================================== */
+
+function startEntryAnimation(place) {
+
+    const car =
+        document.getElementById(
+            "movingCar"
+        );
+
+
+    /*
+       Remove old animation
+    */
+
+    car.classList.remove(
+        "entry",
+        "exit"
+    );
+
+
+    /*
+       Hide car
+    */
+
+    car.style.display =
+        "none";
+
+
+    /*
+       Force browser repaint
+       so animation restarts
+    */
+
+    void car.offsetWidth;
+
+
+    /*
+       Put car at LEFT
+    */
+
+    car.style.left =
+        "-120px";
+
+
+    car.style.display =
+        "block";
+
+
+    /*
+       Start ENTRY
+    */
+
+    car.classList.add(
+        "entry"
+    );
+
+
+    /*
+       Remove after 4 seconds
+    */
+
+    setTimeout(
+        function() {
+
+            car.classList.remove(
+                "entry"
+            );
+
+            car.style.display =
+                "none";
+
+
+            /*
+               Highlight parking place
+            */
+
+            highlightParking(
+                place
+            );
+
+        },
+        4000
+    );
+
+}
+
+
+/* =====================================================
+   CAR EXIT ANIMATION
+===================================================== */
+
+function startExitAnimation(place) {
+
+    const car =
+        document.getElementById(
+            "movingCar"
+        );
+
+
+    /*
+       Remove old animation
+    */
+
+    car.classList.remove(
+        "entry",
+        "exit"
+    );
+
+
+    car.style.display =
+        "none";
+
+
+    /*
+       Force repaint
+    */
+
+    void car.offsetWidth;
+
+
+    /*
+       Put car at RIGHT
+    */
+
+    car.style.left =
+        "calc(100% + 120px)";
+
+
+    car.style.display =
+        "block";
+
+
+    /*
+       Start EXIT
+    */
+
+    car.classList.add(
+        "exit"
+    );
+
+
+    /*
+       Remove after 4 seconds
+    */
+
+    setTimeout(
+        function() {
+
+            car.classList.remove(
+                "exit"
+            );
+
+            car.style.display =
+                "none";
+
+        },
+        4000
+    );
+
+}
+
+
+/* =====================================================
+   PARKING HIGHLIGHT
+===================================================== */
+
+function highlightParking(place) {
+
+    const box =
+        document.getElementById(
+            "parking-" + place
+        );
+
+
+    if (!box) {
+        return;
+    }
+
+
+    box.classList.add(
+        "parking-success"
+    );
+
+
+    setTimeout(
+        function() {
+
+            box.classList.remove(
+                "parking-success"
+            );
+
+        },
+        1000
+    );
+
+}
+
+
+/* =====================================================
+   VEHICLE ENTRY
+===================================================== */
+
+function vehicleEntry() {
+
+    const number =
+        document
+        .getElementById(
+            "vehicleNumber"
+        )
+        .value
+        .trim()
+        .toUpperCase();
+
+
+    const type =
+        document
+        .getElementById(
+            "vehicleType"
+        )
+        .value;
+
+
+    const place =
+        document
+        .getElementById(
+            "parkingPlace"
+        )
+        .value;
+
+
+    if (
+        number === "" ||
+        type === "" ||
+        place === ""
+    ) {
+
+        alert(
+            "Please enter vehicle number, vehicle type and parking place."
+        );
+
+        return;
+
+    }
+
+
+    /*
+       Duplicate vehicle
+    */
+
+    const duplicate =
+        vehicles.some(
+            function(vehicle) {
+
+                return (
+                    vehicle.number === number &&
+                    vehicle.status === "Inside"
+                );
+
+            }
+        );
+
+
+    if (duplicate) {
+
+        alert(
+            "This vehicle is already inside the parking area."
+        );
+
+        return;
+
+    }
+
+
+    /*
+       Check parking
+    */
+
+    const occupied =
+        vehicles.some(
+            function(vehicle) {
+
+                return (
+                    vehicle.place === place &&
+                    vehicle.status === "Inside"
+                );
+
+            }
+        );
+
+
+    if (occupied) {
+
+        alert(
+            "This parking place is already occupied."
+        );
+
+        return;
+
+    }
+
+
+    const now =
+        new Date();
+
+
+    const vehicle = {
+
+        id:
+            Date.now(),
+
+        number:
+            number,
+
+        type:
+            type,
+
+        place:
+            place,
+
+        entryTimestamp:
+            now.toISOString(),
+
+        entryTime:
+            now.toLocaleString(),
+
+        exitTimestamp:
+            null,
+
+        exitTime:
+            "-",
+
+        duration:
+            "-",
+
+        fee:
+            0,
+
+        status:
+            "Inside"
+
+    };
+
+
+    vehicles.push(
+        vehicle
+    );
+
+
+    saveData();
+
+    updatePage();
+
+
+    /*
+       🚗 START ENTRY
+    */
+
+    startEntryAnimation(
+        place
+    );
+
+
+    /*
+       Clear
+    */
+
+    document
+        .getElementById(
+            "vehicleNumber"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "vehicleType"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "parkingPlace"
+        )
+        .value = "";
+
+
+    alert(
+        "✅ Vehicle Entry Successful!\n\n" +
+        "🚗 The car is entering the road."
+    );
+
+}
+
+
+/* =====================================================
+   VEHICLE EXIT
+===================================================== */
+
+function vehicleExit(id) {
+
+    const vehicle =
+        vehicles.find(
+            function(vehicle) {
+
+                return (
+                    vehicle.id === id
+                );
+
+            }
+        );
+
+
+    if (!vehicle) {
+        return;
+    }
+
+
+    /*
+       Start EXIT animation
+       BEFORE removing status
+    */
+
+    startExitAnimation(
+        vehicle.place
+    );
+
+
+    const exitDate =
+        new Date();
+
+
+    vehicle.exitTimestamp =
+        exitDate.toISOString();
+
+
+    vehicle.exitTime =
+        exitDate.toLocaleString();
+
+
+    const entryDate =
+        new Date(
+            vehicle.entryTimestamp
+        );
+
+
+    const difference =
+        exitDate -
+        entryDate;
+
+
+    let hours =
+        Math.ceil(
+            difference /
+            (1000 * 60 * 60)
+        );
+
+
+    if (hours < 1) {
+        hours = 1;
+    }
+
+
+    const minutes =
+        Math.floor(
+            difference /
+            (1000 * 60)
+        );
+
+
+    vehicle.duration =
+        minutes +
+        " minutes";
+
+
+    vehicle.fee =
+        hours *
+        FEE_PER_HOUR;
+
+
+    vehicle.status =
+        "Exited";
+
+
+    saveData();
+
+    updatePage();
+
+
+    alert(
+
+        "🚪 Vehicle Exit Successful!\n\n" +
+
+        "Vehicle: " +
+        vehicle.number +
+
+        "\nParking Place: " +
+        vehicle.place +
+
+        "\nDuration: " +
+        vehicle.duration +
+
+        "\nFee: ₹" +
+        vehicle.fee +
+
+        "\n\n🚗 The car is leaving the road."
+
+    );
+
+}
+
+
+/* =====================================================
+   FIND VEHICLE
+===================================================== */
+
+function findVehicle() {
+
+    const search =
+        document
+        .getElementById(
+            "searchVehicle"
+        )
+        .value
+        .trim()
+        .toUpperCase();
+
+
+    const result =
+        document.getElementById(
+            "searchResult"
+        );
+
+
+    if (search === "") {
+
+        result.innerHTML = `
+
+            <div class="not-found">
+
+                ⚠️ Please enter a vehicle number.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    const vehicle =
+        vehicles.find(
+            function(vehicle) {
+
+                return (
+                    vehicle.number === search &&
+                    vehicle.status === "Inside"
+                );
+
+            }
+        );
+
+
+    if (vehicle) {
+
+        result.innerHTML = `
+
+            <div class="found">
+
+                <h3>
+                    ✅ Vehicle Found
+                </h3>
+
+                <p>
+                    <b>Vehicle Number:</b>
+                    ${vehicle.number}
+                </p>
+
+                <p>
+                    <b>Vehicle Type:</b>
+                    ${vehicle.type}
+                </p>
+
+                <p>
+                    <b>Parking Place:</b>
+                    ${vehicle.place}
+                </p>
+
+                <p>
+                    <b>Entry Time:</b>
+                    ${vehicle.entryTime}
+                </p>
+
+                <p>
+                    <b>Status:</b>
+                    🟢 Inside
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+    else {
+
+        result.innerHTML = `
+
+            <div class="not-found">
+
+                ❌ Vehicle not found
+                or vehicle has already exited.
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* =====================================================
+   CLEAR SEARCH
+===================================================== */
+
+function clearSearch() {
+
+    document
+        .getElementById(
+            "searchVehicle"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "searchResult"
+        )
+        .innerHTML = "";
+
+}
+
+
+/* =====================================================
+   UPDATE PAGE
+===================================================== */
+
+function updatePage() {
+
+    updateDashboard();
+
+    updateParking();
+
+    updateRecords();
+
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+function updateDashboard() {
+
+    const insideVehicles =
+        vehicles.filter(
+            function(vehicle) {
+
+                return (
+                    vehicle.status === "Inside"
+                );
+
+            }
+        );
+
+
+    const occupied =
+        insideVehicles.length;
+
+
+    const available =
+        TOTAL_PLACES -
+        occupied;
+
+
+    document
+        .getElementById(
+            "totalPlaces"
+        )
+        .textContent =
+        TOTAL_PLACES;
+
+
+    document
+        .getElementById(
+            "occupiedPlaces"
+        )
+        .textContent =
+        occupied;
+
+
+    document
+        .getElementById(
+            "availablePlaces"
+        )
+        .textContent =
+        available;
+
+
+    let revenue = 0;
+
+
+    vehicles.forEach(
+        function(vehicle) {
+
+            revenue +=
+                Number(
+                    vehicle.fee
+                ) || 0;
+
+        }
+    );
+
+
+    document
+        .getElementById(
+            "revenue"
+        )
+        .textContent =
+        revenue;
+
+}
+
+
+/* =====================================================
+   PARKING
+===================================================== */
+
+function updateParking() {
+
+    for (
+        let i = 1;
+        i <= TOTAL_PLACES;
+        i++
+    ) {
+
+        const place =
+            "P-" + i;
+
+
+        const box =
+            document.getElementById(
+                "parking-" + place
+            );
+
+
+        const vehicle =
+            vehicles.find(
+                function(vehicle) {
+
+                    return (
+                        vehicle.place === place &&
+                        vehicle.status === "Inside"
+                    );
+
+                }
+            );
+
+
+        if (vehicle) {
+
+            box.className =
+                "parking-place busy";
+
+
+            box.innerHTML = `
+
+                <div style="font-size:30px">
+                    🚗
+                </div>
+
+                <b>
+                    ${place}
+                </b>
+
+                <small>
+                    ${vehicle.number}
+                </small>
+
+                <small>
+                    🔴 Occupied
+                </small>
+
+            `;
+
+        }
+
+        else {
+
+            box.className =
+                "parking-place free";
+
+
+            box.innerHTML = `
+
+                <div style="font-size:30px">
+                    🅿️
+                </div>
+
+                <b>
+                    ${place}
+                </b>
+
+                <small>
+                    🟢 Available
+                </small>
+
+            `;
+
+        }
+
+    }
+
+}
+
+
+/* =====================================================
+   RECORDS
+===================================================== */
+
+function updateRecords() {
+
+    const table =
+        document.getElementById(
+            "vehicleRecords"
+        );
+
+
+    table.innerHTML = "";
+
+
+    vehicles
+        .slice()
+        .reverse()
+        .forEach(
+            function(vehicle) {
+
+                const row =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                let action;
+
+
+                if (
+                    vehicle.status === "Inside"
+                ) {
+
+                    action = `
+
+                        <button
+                            class="exit-btn"
+                            onclick="
+                                vehicleExit(
+                                    ${vehicle.id}
+                                )
+                            ">
+
+                            🚪 Exit
+
+                        </button>
+
+                    `;
+
+                }
+
+                else {
+
+                    action =
+                        "Completed";
+
+                }
+
+
+                row.innerHTML = `
+
+                    <td>
+                        ${vehicle.number}
+                    </td>
+
+                    <td>
+                        ${vehicle.type}
+                    </td>
+
+                    <td>
+                        ${vehicle.place}
+                    </td>
+
+                    <td>
+                        ${vehicle.entryTime}
+                    </td>
+
+                    <td>
+                        ${vehicle.exitTime}
+                    </td>
+
+                    <td>
+                        ${vehicle.duration}
+                    </td>
+
+                    <td>
+                        ₹${vehicle.fee}
+                    </td>
+
+                    <td>
+                        ${
+                            vehicle.status === "Inside"
+                            ? "🟢 Inside"
+                            : "🔴 Exited"
+                        }
+                    </td>
+
+                    <td>
+                        ${action}
+                    </td>
+
+                `;
+
+
+                table.appendChild(
+                    row
+                );
+
+            }
+        );
+
+}
+
+
+/* =====================================================
+   SAVE
+===================================================== */
+
+function saveData() {
+
+    localStorage.setItem(
+        "vehicleData",
+        JSON.stringify(
+            vehicles
+        )
+    );
+
+}
+
+
+/* =====================================================
+   CLOCK
+===================================================== */
+
+function updateClock() {
+
+    const now =
+        new Date();
+
+
+    document
+        .getElementById(
+            "clock"
+        )
+        .textContent =
+        now.toLocaleString();
+
+}
+
+
+setInterval(
+    updateClock,
+    1000
+);
+
+
+/* =====================================================
+   START
+===================================================== */
+
+createParkingPlaces();
+
+updatePage();
+
+updateClock();
+
+</script>
+
+</body>
+</html>
