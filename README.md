@@ -3,7 +3,7 @@
 A web-based Vehicle Tracking and Parking Management System built using **HTML, CSS, and JavaScript**.
 
 ## 🔗 Live Demo
-[Click here to view the live project](https://github.io)
+[Click here to view the live project](https://rajapriya-gif.github.io/Vehicle-Parking-System/)
 
 ## ✨ Features
 - Track incoming and outgoing vehicles
