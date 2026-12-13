@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raja Priya | Digital Portfolio</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+
+:root{
+--bg:#0c0914;
+--panel:#171222;
+--purple:#b69aff;
+--pink:#e6b5ff;
+--text:#f5f0ff;
+--muted:#aaa0bd;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+font-family:'DM Sans',sans-serif;
+overflow-x:hidden;
+}
+
+body::before{
+content:"";
+position:fixed;
+width:500px;height:500px;
+background:#7c3aed;
+filter:blur(180px);
+opacity:.13;
+top:-150px;right:-100px;
+pointer-events:none;
+}
+
+nav{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:25px 8%;
+position:sticky;
+top:0;
+z-index:99;
+background:#0c0914dd;
+backdrop-filter:blur(15px);
+border-bottom:1px solid #ffffff10;
+}
+
+.logo{
+font-family:'Space Grotesk';
+font-size:25px;
+font-weight:700;
+color:var(--purple);
+}
+
+nav a{
+color:var(--muted);
+text-decoration:none;
+margin-left:20px;
+font-size:13px;
+}
+
+nav a:hover{color:var(--pink)}
+
+.hero{
+min-height:88vh;
+padding:100px 10%;
+display:grid;
+grid-template-columns:1.5fr 1fr;
+align-items:center;
+gap:40px;
+}
+
+.label{
+color:var(--purple);
+letter-spacing:4px;
+font-size:12px;
+}
+
+.hero h1{
+font-family:'Space Grotesk';
+font-size:clamp(45px,7vw,90px);
+line-height:1.05;
+margin:25px 0;
+}
+
+.hero h1 span{
+background:linear-gradient(100deg,#b69aff,#f1baff);
+-webkit-background-clip:text;
+color:transparent;
+}
+
+.hero h3{
+font-size:22px;
+color:var(--muted);
+}
+
+.hero p{
+color:var(--muted);
+max-width:540px;
+margin-top:20px;
+line-height:1.9;
+}
+
+.btn{
+display:inline-block;
+margin-top:30px;
+padding:13px 25px;
+border-radius:40px;
+background:var(--purple);
+color:#160d26;
+text-decoration:none;
+font-weight:600;
+transition:.3s;
+}
+
+.btn:hover{transform:translateY(-5px);box-shadow:0 0 30px #b69aff50}
+
+.orbit{
+width:280px;
+height:280px;
+border:1px solid #b69aff50;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+margin:auto;
+position:relative;
+}
+
+.orbit::before{
+content:"";
+position:absolute;
+width:210px;height:210px;
+border:1px dashed #e6b5ff70;
+border-radius:50%;
+animation:spin 18s linear infinite;
+}
+
+..orbit-inner {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#8b5cf6,#251535);
+    box-shadow: 0 0 80px #8b5cf633;
+    position: relative;
+    z-index: 2;
+}
+
+.orbit-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+}
+
+.orbit small{
+position:absolute;
+bottom:-35px;
+color:var(--muted);
+letter-spacing:3px;
+font-size:10px;
+}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+
+section.content{
+padding:90px 10%;
+}
+
+.heading{
+font-family:'Space Grotesk';
+font-size:40px;
+margin-bottom:12px;
+}
+
+.heading span{color:var(--purple)}
+
+.sub{
+color:var(--muted);
+margin-bottom:40px;
+}
+
+.aboutbox{
+background:linear-gradient(135deg,#1a1328,#110d1a);
+border:1px solid #ffffff12;
+padding:35px;
+border-radius:20px;
+color:var(--muted);
+line-height:2;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:20px;
+}
+
+.card{
+background:var(--panel);
+border:1px solid #ffffff10;
+border-radius:18px;
+padding:28px;
+transition:.35s;
+position:relative;
+overflow:hidden;
+}
+
+.card:hover{
+transform:translateY(-8px);
+border-color:#b69aff80;
+background:#1e1730;
+}
+
+.card .num{
+color:#77658e;
+font-size:12px;
+letter-spacing:2px;
+}
+
+.card h3{
+margin:14px 0;
+font-family:'Space Grotesk';
+color:var(--pink);
+}
+
+.card p{
+color:var(--muted);
+font-size:14px;
+line-height:1.8;
+}
+
+.tags{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.tag{
+padding:10px 16px;
+background:#191327;
+border:1px solid #b69aff30;
+border-radius:8px;
+color:var(--pink);
+font-size:13px;
+}
+
+.timeline{
+border-left:1px solid #b69aff60;
+padding-left:25px;
+}
+
+.timeline .card{margin-bottom:22px}
+
+.date{
+color:var(--purple);
+font-size:12px;
+letter-spacing:2px;
+}
+
+.contact{
+text-align:center;
+background:linear-gradient(180deg,transparent,#20152f);
+border:1px solid #ffffff10;
+border-radius:25px;
+padding:60px 25px;
+}
+
+.contact p{
+color:var(--muted);
+margin:12px;
+}
+
+.contact a{
+color:var(--pink);
+text-decoration:none;
+}
+
+footer{
+text-align:center;
+padding:30px;
+color:#726981;
+font-size:12px;
+}
+
+.reveal{
+opacity:0;
+transform:translateY(25px);
+transition:.8s;
+}
+
+.reveal.show{
+opacity:1;
+transform:translateY(0);
+}
+
+@media(max-width:800px){
+.hero{grid-template-columns:1fr;text-align:center;padding:80px 7%}
+.hero p{margin:20px auto}
+.orbit{margin-top:50px;width:220px;height:220px}
+.orbit-inner{width:120px;height:120px;font-size:50px}
+nav{flex-direction:column;gap:15px}
+nav a{margin:6px;font-size:12px}
+section.content{padding:65px 7%}
+.heading{font-size:32px}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<div class="logo">RAJI<span style="color:white">.</span></div>
+<div>
+<a href="#about">ABOUT</a>
+<a href="#skills">SKILLS</a>
+<a href="#education">EDUCATION</a>
+<a href="#projects">PROJECTS</a>
+<a href="#contact">CONTACT</a>
+</div>
+</nav>
+
+<!-- HERO -->
+
+<div class="hero" id="home">
+
+<div>
+<div class="label">PORTFOLIO / 2026</div>
+
+<h1>Raja Priya<br><span>K.</span></h1>
+
+<h3 id="typing">Aspiring Data Scientist</h3>
+
+<p>
+A curious mind exploring the intersection of data,
+technology and intelligent solutions.
+Transforming ideas into meaningful digital experiences
+through code, creativity and continuous learning.
+</p>
+
+<a href="#projects" class="btn">Explore My Work ↗</a>
+</div>
+
+<div class="orbit">
+    <div class="orbit-inner">
+        <img src="raj.jpg.jpeg" alt="Raja Priya">
+    </div>
+    <small>DATA · CODE · INNOVATION</small>
+</div>
+
+</div>
+
+<!-- ABOUT -->
+
+<section class="content reveal" id="about">
+<div class="label">01 / INTRODUCTION</div>
+<h2 class="heading">A little about <span>me.</span></h2>
+
+<div class="aboutbox">
+I'm Raja Priya K, pursuing B.Sc. Computer Science at
+Nadar Saraswathi College of Arts and Science.
+
+My interests lie in Python programming, Data Science
+and emerging technologies. I enjoy exploring data,
+building applications and approaching real-world
+problems with creative and analytical thinking.
+
+I believe every project is an opportunity to learn,
+experiment and create something meaningful.
+</div>
+</section>
+
+<!-- SKILLS -->
+
+<section class="content reveal" id="skills">
+<div class="label">02 / TOOLKIT</div>
+<h2 class="heading">My technical <span>universe.</span></h2>
+<p class="sub">Technologies and tools I have explored.</p>
+
+<div class="tags">
+<span class="tag">Python</span>
+<span class="tag">Data Science</span>
+<span class="tag">NumPy</span>
+<span class="tag">Pandas</span>
+<span class="tag">Matplotlib</span>
+<span class="tag">HTML</span>
+<span class="tag">CSS</span>
+<span class="tag">JavaScript</span>
+<span class="tag">RDBMS</span>
+<span class="tag">Frontend</span>
+<span class="tag">Backend</span>
+</div>
+</section>
+
+<!-- EDUCATION -->
+
+<section class="content reveal" id="education">
+<div class="label">03 / JOURNEY</div>
+<h2 class="heading">Learning <span>timeline.</span></h2>
+
+<div class="timeline">
+
+<div class="card">
+<div class="date">2024 — 2027</div>
+<h3>B.Sc. Computer Science</h3>
+<p>Nadar Saraswathi College of Arts and Science</p>
+<p>CGPA : 8.4</p>
+</div>
+
+<div class="card">
+<div class="date">2023 — 2024</div>
+<h3>Higher Secondary</h3>
+<p>Nagamani Ammal Memorial Matriculation Hr. Sec. School</p>
+<p>Percentage : 71.33%</p>
+</div>
+
+<div class="card">
+<div class="date">2021 — 2022</div>
+<h3>SSLC</h3>
+<p>Nagamani Ammal Memorial Matriculation Hr. Sec. School</p>
+<p>Percentage : 70.4%</p>
+</div>
+
+</div>
+</section>
+
+<!-- INTERNSHIP -->
+
+<section class="content reveal">
+<div class="label">04 / EXPERIENCE</div>
+<h2 class="heading">Learning beyond <span>classrooms.</span></h2>
+
+<div class="card">
+<div class="date">MAY 2026</div>
+<h3>Data Science Intern</h3>
+<p>Phoenix Softech · Madurai</p>
+<br>
+<p>
+Gained foundational knowledge in Data Science and
+Python programming through hands-on internship experience.
+Explored data analysis concepts and practical applications.
+</p>
+</div>
+</section>
+
+<!-- PROJECTS -->
+
+<section class="content reveal" id="projects">
+<div class="label">05 / SELECTED WORKS</div>
+<h2 class="heading">Ideas turned into <span>projects.</span></h2>
+<p class="sub">Academic projects and practical explorations.</p>
+
+<div class="grid">
+
+<div class="card">
+<div class="num">PROJECT / 01</div>
+<h3>Online Voting System</h3>
+<p>
+Secure voting platform with voter registration,
+login functionality, user-friendly interface
+and vote counting.
+</p>
+<br>
+<p>HTML · CSS · JavaScript</p>
+</div>
+
+<div class="card">
+<div class="num">PROJECT / 02</div>
+<h3>Vehicle Tracking & Parking</h3>
+<p>
+Web-based parking management system for
+vehicle entry, exit, parking slot availability
+and fee calculation.
+</p>
+<br>
+<p>HTML · CSS · JavaScript</p>
+</div>
+
+<div class="card">
+<div class="num">PROJECT / 03</div>
+<h3>Smart Highway & Irrigation</h3>
+<p>
+IoT-based adaptive street lighting using vehicle
+movement and daylight detection, combined
+with automatic irrigation using soil moisture sensing.
+</p>
+<br>
+<p>Arduino · IR · LDR · Soil Sensor · Relay</p>
+</div>
+
+</div>
+</section>
+
+<!-- CERTIFICATIONS -->
+
+<section class="content reveal">
+<div class="label">06 / RECOGNITION</div>
+<h2 class="heading">Certificates & <span>achievements.</span></h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>Web Designing</h3>
+<p>Foundation of Web Designing</p>
+<p>Nadar Saraswathi College</p>
+</div>
+
+<div class="card">
+<h3>Data Science</h3>
+<p>Data Science Using Python</p>
+<p>Phoenix Softech, Madurai</p>
+</div>
+
+<div class="card">
+<h3>AD-Act Competition</h3>
+<p>First Prize · Team Event</p>
+<p>BIGB(P)IT Association</p>
+</div>
+
+<div class="card">
+<h3>Speed Typing</h3>
+<p>Second Prize</p>
+<p>Recognized for typing accuracy and efficiency.</p>
+</div>
+
+</div>
+</section>
+
+<!-- CONTACT -->
+
+<section class="content reveal" id="contact">
+<div class="contact">
+<div class="label">07 / LET'S CONNECT</div>
+<h2 class="heading">Have an idea?<br><span>Let's talk.</span></h2>
+
+<p>I'm always interested in learning and exploring opportunities.</p>
+
+<p>Email: <a href="mailto:rajapriyaskm@gmail.com">rajapriyaskm@gmail.com</a></p>
+<p>Phone: 7598779731</p>
+<p>Location: Cumbum, Tamil Nadu</p>
+
+<p>
+<a href="https://www.linkedin.com/in/raja-priya-baa420371" target="_blank">
+LinkedIn Profile ↗
+</a>
+</p>
+
+<a href="mailto:rajapriyaskm@gmail.com" class="btn">Send a Message ↗</a>
+</div>
+</section>
+
+<footer>
+© 2026 RAJA PRIYA K · Designed with curiosity & code.
+</footer>
+
+<script>
+const roles = [
+"Aspiring Data Scientist",
+"Python Enthusiast",
+"Technology Explorer"
+];
+
+let i=0;
+let j=0;
+let deleting=false;
+
+function type(){
+const el=document.getElementById("typing");
+const word=roles[i];
+
+el.textContent=word.substring(0,j);
+
+if(!deleting){
+j++;
+if(j>word.length){
+deleting=true;
+setTimeout(type,1000);
+return;
+}
+}else{
+j--;
+if(j===0){
+deleting=false;
+i=(i+1)%roles.length;
+}
+}
+
+setTimeout(type,deleting?45:90);
+}
+
+type();
+
+const observer=new IntersectionObserver(entries=>{
+entries.forEach(entry=>{
+if(entry.isIntersecting){
+entry.target.classList.add("show");
+}
+});
+},{threshold:0.15});
+
+document.querySelectorAll(".reveal").forEach(el=>{
+observer.observe(el);
+});
+</script>
+
+</body>
+</html>
